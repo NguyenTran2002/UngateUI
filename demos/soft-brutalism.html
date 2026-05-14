@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyLLM — Soft Brutalism</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #F5F0E8;
+      --bg-card: #FFFDF9;
+      --bg-user: #E8DDD0;
+      --border: #1A1A1A;
+      --shadow: #1A1A1A;
+      --text-primary: #1A1A1A;
+      --text-secondary: #4A4A4A;
+      --text-muted: #7A7A7A;
+      --accent-pink: #E8B4B8;
+      --accent-sage: #B8C9B8;
+      --accent-lavender: #C4B8D9;
+      --accent-peach: #F0C9A6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: 100vh;
+      gap: 0;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--accent-sage);
+      border-right: 3px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      position: relative;
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 32px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .logo::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+    }
+
+    .new-chat-btn {
+      background: var(--bg-card);
+      border: 3px solid var(--border);
+      color: var(--text-primary);
+      padding: 16px 20px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 4px 4px 0 var(--shadow);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .new-chat-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+
+    .new-chat-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--shadow);
+    }
+
+    .conversations-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-secondary);
+      margin: 32px 0 16px;
+      font-weight: 700;
+    }
+
+    .conversation-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .conversation-item {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+
+    .conversation-item:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--shadow);
+    }
+
+    .conversation-item.active {
+      background: var(--accent-pink);
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--shadow);
+    }
+
+    .conversation-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .conversation-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .folder {
+      margin-top: 16px;
+    }
+
+    .folder-header {
+      background: var(--accent-lavender);
+      border: 2px solid var(--border);
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+
+    /* Main chat area */
+    .main {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-primary);
+      position: relative;
+    }
+
+    .header {
+      padding: 20px 32px;
+      border-bottom: 3px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--accent-peach);
+    }
+
+    .model-badge {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      padding: 8px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 2px 2px 0 var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .model-badge::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .context-badge {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      padding: 8px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      box-shadow: 2px 2px 0 var(--shadow);
+    }
+
+    .context-badge strong {
+      font-weight: 700;
+    }
+
+    .settings-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--shadow);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.15s;
+    }
+
+    .settings-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .message {
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .message.user {
+      align-self: flex-end;
+    }
+
+    .message-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-secondary);
+    }
+
+    .message.user .message-label {
+      text-align: right;
+    }
+
+    .message-bubble {
+      background: var(--bg-card);
+      border: 3px solid var(--border);
+      padding: 20px 24px;
+      font-size: 15px;
+      line-height: 1.7;
+      box-shadow: 5px 5px 0 var(--shadow);
+      position: relative;
+    }
+
+    .message.user .message-bubble {
+      background: var(--bg-user);
+    }
+
+    .message.assistant .message-bubble {
+      border-left-width: 8px;
+    }
+
+    .message-bubble p {
+      margin-bottom: 1em;
+    }
+
+    .message-bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    .message-bubble strong {
+      font-weight: 700;
+      display: block;
+      margin: 1.2em 0 0.6em;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .message-bubble strong:first-child {
+      margin-top: 0;
+    }
+
+    .message-bubble code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      background: var(--accent-sage);
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+    }
+
+    .message-bubble pre {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      padding: 16px 20px;
+      margin: 16px 0;
+      border: 3px solid var(--border);
+      overflow-x: auto;
+      line-height: 1.5;
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+
+    /* Stats card */
+    .message-stats {
+      background: var(--accent-lavender);
+      border: 2px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      gap: 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      box-shadow: 3px 3px 0 var(--shadow);
+      align-self: flex-start;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      font-size: 9px;
+    }
+
+    .stat-value {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* Streaming indicator */
+    .streaming-block {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .streaming-block span {
+      width: 8px;
+      height: 8px;
+      background: var(--border);
+      animation: bounce 0.6s ease-in-out infinite;
+    }
+
+    .streaming-block span:nth-child(2) { animation-delay: 0.1s; }
+    .streaming-block span:nth-child(3) { animation-delay: 0.2s; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Input area */
+    .input-area {
+      padding: 24px 32px;
+      border-top: 3px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .input-field {
+      flex: 1;
+      background: var(--bg-primary);
+      border: 3px solid var(--border);
+      padding: 16px 20px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-primary);
+      resize: none;
+      min-height: 60px;
+      box-shadow: inset 3px 3px 0 rgba(0,0,0,0.05);
+    }
+
+    .input-field:focus {
+      outline: none;
+      box-shadow: inset 3px 3px 0 rgba(0,0,0,0.05), 0 0 0 2px var(--accent-pink);
+    }
+
+    .input-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      background: var(--text-primary);
+      border: 3px solid var(--border);
+      color: var(--bg-card);
+      padding: 16px 28px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      box-shadow: 4px 4px 0 var(--accent-pink);
+      transition: all 0.15s;
+    }
+
+    .send-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--accent-pink);
+    }
+
+    .send-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--accent-pink);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+      border-left: 2px solid var(--border);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-sage);
+      border: 2px solid var(--border);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-pink);
+    }
+
+    /* Decorative elements */
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-radius: 50%;
+      background: var(--accent-peach);
+    }
+
+    .sidebar::after {
+      content: '';
+      position: absolute;
+      bottom: 60px;
+      left: 30px;
+      width: 20px;
+      height: 20px;
+      background: var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">MyLLM</div>
+      <button class="new-chat-btn">+ New Chat</button>
+
+      <div class="conversations-label">Recent</div>
+      <div class="conversation-list">
+        <div class="conversation-item active">
+          <div class="conversation-title">Async Python Patterns</div>
+          <div class="conversation-meta">2 min ago · 1.2k tokens</div>
+        </div>
+        <div class="conversation-item">
+          <div class="conversation-title">React Perf Tips</div>
+          <div class="conversation-meta">1 hour ago · 4.8k tokens</div>
+        </div>
+        <div class="conversation-item">
+          <div class="conversation-title">MongoDB Queries</div>
+          <div class="conversation-meta">3 hours ago · 2.1k tokens</div>
+        </div>
+
+        <div class="folder">
+          <div class="folder-header">Project Alpha</div>
+          <div class="conversation-item">
+            <div class="conversation-title">API Design</div>
+            <div class="conversation-meta">Yesterday · 8.3k tokens</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div class="model-badge">gemma-3-27b-it</div>
+        <div class="header-controls">
+          <div class="context-badge"><strong>23%</strong> context · ~42 msgs left</div>
+          <button class="settings-btn">Settings</button>
+        </div>
+      </header>
+
+      <div class="messages">
+        <div class="message user">
+          <div class="message-label">You</div>
+          <div class="message-bubble">
+            How do I handle race conditions in async Python code when multiple coroutines are trying to update the same shared state?
+          </div>
+        </div>
+
+        <div class="message assistant">
+          <div class="message-label">Assistant</div>
+          <div class="message-bubble">
+            <p>Race conditions happen when multiple coroutines fight over shared state. Here's how to keep the peace:</p>
+
+            <strong>Option 1: The Lock</strong>
+            <p>Classic solution. One coroutine at a time in the critical section:</p>
+
+            <pre>lock = asyncio.Lock()
+
+async def update_state():
+    async with lock:
+        current = await get_state()
+        await set_state(current + 1)</pre>
+
+            <strong>Option 2: Semaphore</strong>
+            <p>Like a lock, but allows N coroutines through:</p>
+
+            <pre>sem = asyncio.Semaphore(3)
+
+async def limited_work():
+    async with sem:
+        await do_work()</pre>
+
+            <strong>The Key Insight</strong>
+            <p>Unlike threads, async only switches at <code>await</code> points. You only need to protect code around those boundaries—much simpler than traditional threading!<span class="streaming-block"><span></span><span></span><span></span></span></p>
+          </div>
+          <div class="message-stats">
+            <div class="stat">
+              <span class="stat-label">TPS</span>
+              <span class="stat-value">67.3</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">In</span>
+              <span class="stat-value">847</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Out</span>
+              <span class="stat-value">312</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Time</span>
+              <span class="stat-value">4.64s</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Cost</span>
+              <span class="stat-value">$0.0001</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea class="input-field" placeholder="Type your message..." rows="1"></textarea>
+          <button class="send-btn">Send</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

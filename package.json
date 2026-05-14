@@ -1,0 +1,63 @@
+{
+  "name": "ungate-ui",
+  "version": "0.1.0",
+  "description": "Open-source frontend for the Ungate multi-model chat UI.",
+  "license": "Apache-2.0",
+  "author": "Nguyen Tran <nguyen.tran.2002.work@gmail.com>",
+  "homepage": "https://github.com/NguyenTran2002/UngateUI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NguyenTran2002/UngateUI.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NguyenTran2002/UngateUI/issues"
+  },
+  "keywords": [
+    "chat",
+    "llm",
+    "react",
+    "vite",
+    "tailwind"
+  ],
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "framer-motion": "^11.5.0",
+    "katex": "^0.16.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.1",
+    "react-syntax-highlighter": "^15.6.1",
+    "recharts": "^3.8.1",
+    "rehype-katex": "^7.0.1",
+    "rehype-raw": "^7.0.0",
+    "rehype-sanitize": "^6.0.0",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/katex": "^0.16.7",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@types/react-syntax-highlighter": "^15.5.13",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "jsdom": "^29.0.1",
+    "postcss": "^8.4.45",
+    "tailwindcss": "^3.4.10",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.3",
+    "vitest": "^4.1.2"
+  }
+}
